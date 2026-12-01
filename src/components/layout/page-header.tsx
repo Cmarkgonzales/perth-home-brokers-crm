@@ -11,14 +11,18 @@ interface PageHeaderProps {
 
 export function PageHeader ({ title, description, actions }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-      <div className="min-w-0">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="min-w-0 flex-1">
         <h1 className={pageTitleClass}>{title}</h1>
-        {description && (
+        {description ? (
           <p className="mt-1 text-sm text-text-secondary">{description}</p>
-        )}
+        ) : null}
       </div>
-      {actions && <div className="shrink-0">{actions}</div>}
+      {actions ? (
+        <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto sm:justify-end">
+          {actions}
+        </div>
+      ) : null}
     </div>
   )
 }

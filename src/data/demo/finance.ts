@@ -5,6 +5,7 @@ const CHEN = 'PHB-2026-00138'
 
 export const demoFinanceWorkspace: FinanceWorkspaceState = {
   nextAgencyInvoiceSeq: 2,
+  invoiceTemplates: [],
   obligations: [
     {
       id: 'obl-williams-agency',
@@ -55,6 +56,11 @@ export const demoFinanceWorkspace: FinanceWorkspaceState = {
       dueDate: '2026-03-15',
       invoiceNumber: 'PHB-INV-0001',
       issuedAt: '2026-02-20',
+      paymentTermsNote: 'Due within 14 days of invoice date.',
+      notes:
+        'Standard agency fee for consultation, package configuration, and broker coordination.',
+      templateId: 'inv-tpl-consultation',
+      templateName: 'Consultation & package management',
     },
     {
       id: 'inv-williams-builder-1',
@@ -91,6 +97,10 @@ export const demoFinanceWorkspace: FinanceWorkspaceState = {
       totalIncGst: 15000,
       gstAmount: 1363.64,
       dueDate: '2026-04-01',
+      paymentTermsNote: 'Due within 21 days of invoice date.',
+      notes: 'Coordination fee for land, builder, and client workflow.',
+      templateId: 'inv-tpl-coordination',
+      templateName: 'Package coordination',
     },
   ],
   payments: [

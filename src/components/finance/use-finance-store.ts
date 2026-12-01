@@ -13,6 +13,16 @@ import type {
   PaymentMilestone,
   ThirdPartyInvoice,
 } from '@/domain/finance/finance.types'
+import type { InvoiceTemplate } from '@/domain/finance/invoice-template.types'
+import {
+  calculateInvoiceAmounts,
+  dueDateFromTemplate,
+  mergeInvoiceTemplates,
+} from '@/domain/finance/invoice-template-utils'
+import {
+  demoCatalogInvoiceTemplates,
+  getCatalogInvoiceTemplateById,
+} from '@/data/demo/invoice-templates'
 import {
   demoFinanceWorkspace,
   getSeedFinanceWorkspace,
@@ -39,12 +49,21 @@ function isFinanceWorkspaceState (
   )
 }
 
+function normalizeWorkspace (
+  state: FinanceWorkspaceState
+): FinanceWorkspaceState {
+  return {
+    ...state,
+    invoiceTemplates: state.invoiceTemplates ?? [],
+  }
+}
+
 function parseWorkspace (raw: string | null): FinanceWorkspaceState {
   if (!raw) return getSeedFinanceWorkspace()
   try {
     const parsed: unknown = JSON.parse(raw)
     if (!isFinanceWorkspaceState(parsed)) return getSeedFinanceWorkspace()
-    return parsed
+    return normalizeWorkspace(parsed)
   } catch {
     return getSeedFinanceWorkspace()
   }
@@ -475,6 +494,123 @@ export function useFinanceStore () {
     persistFinance(next)
   }, [])
 
+  const listInvoiceTemplates = useCallback((): InvoiceTemplate[] => {
+    return mergeInvoiceTemplates(
+      demoCatalogInvoiceTemplates,
+      getFinanceSnapshot().invoiceTemplates
+    )
+  }, [])
+
+  const getInvoiceTemplate = useCallback(
+    (templateId: string): InvoiceTemplate | undefined => {
+      const custom = getFinanceSnapshot().invoiceTemplates.find(
+        (template) => template.id === templateId
+      )
+      return custom ?? getCatalogInvoiceTemplateById(templateId)
+    },
+    []
+  )
+
+  const upsertCustomInvoiceTemplate = useCallback(
+    (template: InvoiceTemplate) => {
+      const current = getFinanceSnapshot()
+      const withOrigin: InvoiceTemplate = {
+        ...template,
+        origin: 'custom',
+      }
+      const exists = current.invoiceTemplates.some(
+        (item) => item.id === template.id
+      )
+      const invoiceTemplates = exists
+        ? current.invoiceTemplates.map((item) =>
+            item.id === template.id ? withOrigin : item
+          )
+        : [...current.invoiceTemplates, withOrigin]
+
+      persistFinance({ ...current, invoiceTemplates })
+    },
+    []
+  )
+
+  const archiveCustomInvoiceTemplate = useCallback((templateId: string) => {
+    const current = getFinanceSnapshot()
+    persistFinance({
+      ...current,
+      invoiceTemplates: current.invoiceTemplates.map((template) =>
+        template.id === templateId ? { ...template, archived: true } : template
+      ),
+    })
+  }, [])
+
+  const createAgencyDraftFromTemplate = useCallback(
+    (dealId: string, templateId: string) => {
+      const current = getFinanceSnapshot()
+      const template = getInvoiceTemplate(templateId)
+      if (!template) return
+
+      const amounts = calculateInvoiceAmounts(template.lineItems)
+      const obligationId = `obl-${crypto.randomUUID()}`
+      const invoiceId = `inv-${crypto.randomUUID()}`
+      const dueDate = dueDateFromTemplate(template, DEMO_TODAY)
+
+      const obligation: FinancialObligation = {
+        id: obligationId,
+        dealId,
+        description: template.name,
+        amount: amounts.totalIncGst,
+        payeeKind: 'agency',
+        payeeName: 'Perth Home Brokers',
+        dueDate,
+        invoiceId,
+      }
+
+      const draft: AgencyInvoice = {
+        id: invoiceId,
+        dealId,
+        obligationId,
+        issuer: 'agency',
+        status: 'draft',
+        lineItems: template.lineItems.map((line) => ({ ...line })),
+        totalIncGst: amounts.totalIncGst,
+        gstAmount: amounts.gstAmount,
+        dueDate,
+        paymentTermsNote: template.paymentTermsNote,
+        notes: template.description,
+        templateId: template.id,
+        templateName: template.name,
+      }
+
+      const next = appendEvent(
+        {
+          ...current,
+          obligations: [...current.obligations, obligation],
+          invoices: [...current.invoices, draft],
+        },
+        {
+          dealId,
+          kind: 'obligation_created',
+          summary: `Draft invoice from template: ${template.name}`,
+          occurredAt: new Date().toISOString(),
+        }
+      )
+      persistFinance(refreshStatuses(next))
+    },
+    [getInvoiceTemplate, refreshStatuses]
+  )
+
+  const issueAgencyInvoiceById = useCallback(
+    (invoiceId: string) => {
+      const current = getFinanceSnapshot()
+      const invoice = current.invoices.find(
+        (item): item is AgencyInvoice =>
+          item.id === invoiceId && item.issuer === 'agency'
+      )
+      if (!invoice?.obligationId) return
+      issueAgencyInvoice(invoice.obligationId)
+    },
+    [issueAgencyInvoice]
+  )
+
   const createAgencyObligation = useCallback(
     (obligation: Omit<FinancialObligation, 'id'>) => {
       const current = getFinanceSnapshot()
@@ -502,6 +638,7 @@ export function useFinanceStore () {
   return {
     state,
     issueAgencyInvoice,
+    issueAgencyInvoiceById,
     captureThirdPartyInvoice,
     recordPayment,
     verifyPayment,
@@ -511,5 +648,14 @@ export function useFinanceStore () {
     approveBrokerPayout,
     markBrokerPaid,
     createAgencyObligation,
+    listInvoiceTemplates,
+    getInvoiceTemplate,
+    upsertCustomInvoiceTemplate,
+    archiveCustomInvoiceTemplate,
+    createAgencyDraftFromTemplate,
   }
+}
+
+export function createCustomInvoiceTemplateId (): string {
+  return `inv-tpl-custom-${crypto.randomUUID()}`
 }

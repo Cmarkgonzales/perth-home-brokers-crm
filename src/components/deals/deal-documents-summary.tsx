@@ -5,7 +5,7 @@ import {
 } from '@/domain/documents/document.constants'
 import { getRequiredDocumentProgress } from '@/domain/documents/document-utils'
 import { DocumentProgressBar } from '@/components/documents/document-progress-bar'
-import { ButtonLink } from '@/components/ui/button'
+import { DealCardActionLink } from '@/components/deals/deal-card-action-link'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DealContractsSummaryLine } from '@/components/deals/deal-contracts-summary-line'
 import { cn } from '@/lib/utils'
@@ -27,14 +27,9 @@ export function DealDocumentsSummary ({
       <CardHeader>
         <CardTitle className="text-base font-semibold">Documents</CardTitle>
         <CardAction>
-          <ButtonLink
-            href={`/documents/${dealId}`}
-            variant="ghost"
-            size="sm"
-            className="text-text-secondary"
-          >
+          <DealCardActionLink href={`/documents/${dealId}`}>
             Open
-          </ButtonLink>
+          </DealCardActionLink>
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-4">

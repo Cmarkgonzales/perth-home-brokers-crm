@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import type { Commission } from '@/domain/commissions/commission.types'
 import type { Deal } from '@/domain/deals/deal.types'
+import type { Invoice } from '@/domain/finance/finance.types'
 import type { DealPackageConfig } from '@/domain/packages/package.types'
 import { mergeCommissionWithFinance } from '@/domain/commissions/merge-commission-finance'
 import { invoiceBalance } from '@/domain/finance/finance-summary'
@@ -10,6 +11,8 @@ import { filterFinanceByDeal, getDealFinanceSummary } from '@/domain/finance/fin
 import { MILESTONE_STATUS_LABEL, PAYEE_KIND_LABEL } from '@/domain/finance/finance.constants'
 import { useFinanceStore } from '@/components/finance/use-finance-store'
 import { DealFinanceSummaryStrip } from '@/components/finance/deal-finance-summary-strip'
+import { CreateInvoiceFromTemplateDialog } from '@/components/finance/create-invoice-from-template-dialog'
+import { InvoiceDetailSheet } from '@/components/finance/invoice-detail-sheet'
 import { InvoiceStatusBadge } from '@/components/finance/invoice-status-badge'
 import { formatCurrency } from '@/lib/formatting'
 import { Button, ButtonLink } from '@/components/ui/button'
@@ -62,6 +65,8 @@ export function DealFinanceWorkspace ({
   >(null)
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('Bank transfer')
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false)
+  const [detailInvoice, setDetailInvoice] = useState<Invoice | null>(null)
 
   const paymentInvoice = finance.state.invoices.find(
     (inv) => inv.id === paymentDialogInvoiceId
@@ -191,22 +196,31 @@ export function DealFinanceWorkspace ({
       <FinanceSection
         title="Invoices"
         action={
-          scoped.obligations.some(
-            (o) => o.payeeKind === 'agency' && !o.invoiceId
-          ) ? (
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
-              variant="secondary"
-              onClick={() => {
-                const obligation = scoped.obligations.find(
-                  (o) => o.payeeKind === 'agency'
-                )
-                if (obligation) finance.issueAgencyInvoice(obligation.id)
-              }}
+              variant="brand"
+              onClick={() => setTemplateDialogOpen(true)}
             >
-              Issue agency invoice
+              Create from template
             </Button>
-          ) : null
+            {scoped.obligations.some(
+              (o) => o.payeeKind === 'agency' && !o.invoiceId
+            ) ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  const obligation = scoped.obligations.find(
+                    (o) => o.payeeKind === 'agency'
+                  )
+                  if (obligation) finance.issueAgencyInvoice(obligation.id)
+                }}
+              >
+                Issue agency invoice
+              </Button>
+            ) : null}
+          </div>
         }
       >
         <Table>
@@ -241,30 +255,34 @@ export function DealFinanceWorkspace ({
                     {formatCurrency(balance)}
                   </TableCell>
                   <TableCell className="text-right">
-                    {balance > 0 && invoice.status !== 'draft' ? (
+                    <div className="flex flex-wrap justify-end gap-1">
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => openPaymentDialog(invoice.id)}
+                        onClick={() => setDetailInvoice(invoice)}
                       >
-                        Record payment
+                        View
                       </Button>
-                    ) : invoice.status === 'draft' ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          const obligation = scoped.obligations.find(
-                            (o) => o.id === invoice.obligationId
-                          )
-                          if (obligation) {
-                            finance.issueAgencyInvoice(obligation.id)
-                          }
-                        }}
-                      >
-                        Issue
-                      </Button>
-                    ) : null}
+                      {balance > 0 && invoice.status !== 'draft' ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openPaymentDialog(invoice.id)}
+                        >
+                          Record payment
+                        </Button>
+                      ) : invoice.status === 'draft' ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            finance.issueAgencyInvoiceById(invoice.id)
+                          }}
+                        >
+                          Issue
+                        </Button>
+                      ) : null}
+                    </div>
                   </TableCell>
                 </TableRow>
               )
@@ -457,6 +475,36 @@ export function DealFinanceWorkspace ({
           ))}
         </ul>
       </FinanceSection>
+
+      <CreateInvoiceFromTemplateDialog
+        dealId={deal.id}
+        open={templateDialogOpen}
+        onOpenChange={setTemplateDialogOpen}
+      />
+
+      <InvoiceDetailSheet
+        invoice={detailInvoice}
+        deal={deal}
+        clientName={clientName}
+        payments={scoped.payments}
+        summary={summary}
+        open={detailInvoice !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailInvoice(null)
+        }}
+        onRecordPayment={() => {
+          if (detailInvoice) {
+            setDetailInvoice(null)
+            openPaymentDialog(detailInvoice.id)
+          }
+        }}
+        onIssue={() => {
+          if (detailInvoice?.issuer === 'agency') {
+            finance.issueAgencyInvoiceById(detailInvoice.id)
+            setDetailInvoice(null)
+          }
+        }}
+      />
 
       <Dialog
         open={paymentDialogInvoiceId !== null}

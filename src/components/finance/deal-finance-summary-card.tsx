@@ -10,7 +10,7 @@ import { getMergedDealPackageConfig } from '@/components/packages/use-package-wo
 import { FinancialHealthBadge } from '@/components/finance/financial-health-badge'
 import { CommissionStatusBadge } from '@/components/commissions/commission-status-badge'
 import { formatCurrency } from '@/lib/formatting'
-import { ButtonLink } from '@/components/ui/button'
+import { DealCardActionLink } from '@/components/deals/deal-card-action-link'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface DealFinanceSummaryCardProps {
@@ -46,9 +46,9 @@ export function DealFinanceSummaryCard ({
             No financial profile yet. Configure the package and agree agency
             fees to track invoices and payments.
           </p>
-          <ButtonLink href="/packages/builder" variant="secondary" size="sm">
+          <DealCardActionLink href="/packages/builder">
             Open package builder
-          </ButtonLink>
+          </DealCardActionLink>
         </CardContent>
       </Card>
     )
@@ -59,14 +59,9 @@ export function DealFinanceSummaryCard ({
       <CardHeader>
         <CardTitle className="text-base font-semibold">Finance</CardTitle>
         <CardAction>
-          <ButtonLink
-            href={`/deals/${deal.id}/finance`}
-            variant="ghost"
-            size="sm"
-            className="text-text-secondary"
-          >
+          <DealCardActionLink href={`/deals/${deal.id}/finance`}>
             Open
-          </ButtonLink>
+          </DealCardActionLink>
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-3">

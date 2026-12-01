@@ -67,6 +67,10 @@ export {
   demoFinanceWorkspace,
   getSeedFinanceWorkspace,
 } from '@/data/demo/finance'
+export {
+  demoCatalogInvoiceTemplates,
+  getCatalogInvoiceTemplateById,
+} from '@/data/demo/invoice-templates'
 export type {
   AttentionItem,
   PipelineStageCount,

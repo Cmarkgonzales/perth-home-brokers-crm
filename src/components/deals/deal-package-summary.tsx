@@ -5,7 +5,7 @@ import {
   demoLandLots,
 } from '@/data/demo/packages'
 import { formatCurrency } from '@/lib/formatting'
-import { ButtonLink } from '@/components/ui/button'
+import { DealCardActionLink } from '@/components/deals/deal-card-action-link'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -55,14 +55,9 @@ export function DealPackageSummary ({ dealId }: DealPackageSummaryProps) {
         <CardHeader>
           <CardTitle className="text-base font-semibold">Package</CardTitle>
           <CardAction>
-            <ButtonLink
-              href={builderHref}
-              variant="ghost"
-              size="sm"
-              className="text-text-secondary"
-            >
+            <DealCardActionLink href={builderHref}>
               Open builder
-            </ButtonLink>
+            </DealCardActionLink>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -87,14 +82,9 @@ export function DealPackageSummary ({ dealId }: DealPackageSummaryProps) {
       <CardHeader>
         <CardTitle className="text-base font-semibold">Package</CardTitle>
         <CardAction>
-          <ButtonLink
-            href={builderHref}
-            variant="ghost"
-            size="sm"
-            className="text-text-secondary"
-          >
+          <DealCardActionLink href={builderHref}>
             Open builder
-          </ButtonLink>
+          </DealCardActionLink>
         </CardAction>
       </CardHeader>
       <CardContent>

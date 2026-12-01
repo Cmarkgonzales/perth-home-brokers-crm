@@ -1,3 +1,5 @@
+import type { InvoiceTemplate } from '@/domain/finance/invoice-template.types'
+
 export type PayeeKind = 'agency' | 'builder' | 'land-developer' | 'broker'
 
 export type AgencyInvoiceStatus =
@@ -70,12 +72,18 @@ interface InvoiceBase {
   gstAmount: number
   dueDate?: string
   invoiceNumber?: string
+  /** Set when the invoice is issued; drafts omit this until issue */
   issuedAt?: string
+  paymentTermsNote?: string
+  /** Customer-facing or internal notes shown on the invoice */
+  notes?: string
 }
 
 export interface AgencyInvoice extends InvoiceBase {
   issuer: 'agency'
   status: AgencyInvoiceStatus
+  templateId?: string
+  templateName?: string
 }
 
 export interface ThirdPartyInvoice extends InvoiceBase {
@@ -161,5 +169,7 @@ export interface FinanceWorkspaceState {
   variations: PackageVariation[]
   commissionPositions: CommissionPosition[]
   events: FinancialEvent[]
+  /** Custom invoice templates (catalog lives in demo data) */
+  invoiceTemplates: InvoiceTemplate[]
   nextAgencyInvoiceSeq: number
 }

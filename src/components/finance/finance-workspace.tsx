@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { LayoutTemplate } from 'lucide-react'
 import type { Deal } from '@/domain/deals/deal.types'
 import { invoiceBalance, totalAgencyReceivables, commissionStillExpected, brokerPayoutsOutstanding } from '@/domain/finance/finance-summary'
 import { AGENCY_INVOICE_STATUS_LABEL, PAYEE_KIND_LABEL } from '@/domain/finance/finance.constants'
 import { useFinanceStore } from '@/components/finance/use-finance-store'
 import { formatCurrency } from '@/lib/formatting'
 import { InvoiceStatusBadge } from '@/components/finance/invoice-status-badge'
+import { ButtonLink } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select } from '@/components/ui/select'
 import {
@@ -71,6 +73,19 @@ export function FinanceWorkspace ({ deals }: FinanceWorkspaceProps) {
       .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
   }, [state.milestones, ownerFilter, dealById])
 
+  const agencyDrafts = useMemo(() => {
+    return state.invoices
+      .filter(
+        (inv) =>
+          inv.issuer === 'agency' &&
+          inv.status === 'draft'
+      )
+      .filter((invoice) => {
+        if (ownerFilter === 'all') return true
+        return dealById.get(invoice.dealId)?.owner === ownerFilter
+      })
+  }, [state.invoices, ownerFilter, dealById])
+
   const totalReceivables = totalAgencyReceivables(
     state.invoices,
     state.payments
@@ -98,33 +113,60 @@ export function FinanceWorkspace ({ deals }: FinanceWorkspaceProps) {
         />
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <Select
-          className="h-8 w-40"
-          value={ownerFilter}
-          onChange={(e) => setOwnerFilter(e.target.value)}
-          aria-label="Filter by broker"
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-3">
+          <Select
+            className="h-8 w-40"
+            value={ownerFilter}
+            onChange={(e) => setOwnerFilter(e.target.value)}
+            aria-label="Filter by broker"
+          >
+            <option value="all">All brokers</option>
+            {owners.map((owner) => (
+              <option key={owner} value={owner}>
+                {owner}
+              </option>
+            ))}
+          </Select>
+          <Select
+            className="h-8 w-44"
+            value={kindFilter}
+            onChange={(e) =>
+              setKindFilter(e.target.value as typeof kindFilter)
+            }
+            aria-label="Filter by invoice type"
+          >
+            <option value="all">All invoice types</option>
+            <option value="agency">Agency only</option>
+            <option value="third-party">Third party only</option>
+          </Select>
+        </div>
+        <ButtonLink
+          href="/finance/templates"
+          variant="outline"
+          className="h-8 shrink-0 border-phb-yellow/40 bg-phb-yellow/15 text-text-primary shadow-none hover:border-phb-yellow/55 hover:bg-phb-yellow/25"
         >
-          <option value="all">All brokers</option>
-          {owners.map((owner) => (
-            <option key={owner} value={owner}>
-              {owner}
-            </option>
-          ))}
-        </Select>
-        <Select
-          className="h-8 w-44"
-          value={kindFilter}
-          onChange={(e) =>
-            setKindFilter(e.target.value as typeof kindFilter)
-          }
-          aria-label="Filter by invoice type"
-        >
-          <option value="all">All invoice types</option>
-          <option value="agency">Agency only</option>
-          <option value="third-party">Third party only</option>
-        </Select>
+          <LayoutTemplate className="size-3.5 text-phb-yellow-dark" aria-hidden />
+          Invoice templates
+        </ButtonLink>
       </div>
+
+      {agencyDrafts.length > 0 ? (
+        <Card className="border-phb-yellow/30 bg-[#FFFCF0] shadow-none">
+          <CardContent className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-text-primary">
+              <span className="font-semibold tabular-nums">
+                {agencyDrafts.length}
+              </span>{' '}
+              agency invoice draft{agencyDrafts.length === 1 ? '' : 's'} ready to
+              issue from templates.
+            </p>
+            <ButtonLink href="/finance/templates" variant="brand" size="sm">
+              Review in templates
+            </ButtonLink>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Section title="Agency receivables">
         <Table>

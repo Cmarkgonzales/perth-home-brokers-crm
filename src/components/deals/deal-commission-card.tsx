@@ -1,7 +1,7 @@
 import type { Commission } from '@/domain/commissions/commission.types'
 import { formatCurrency } from '@/lib/formatting'
 import { CommissionStatusBadge } from '@/components/commissions/commission-status-badge'
-import { ButtonLink } from '@/components/ui/button'
+import { DealCardActionLink } from '@/components/deals/deal-card-action-link'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface DealCommissionCardProps {
@@ -19,14 +19,9 @@ export function DealCommissionCard ({ commission }: DealCommissionCardProps) {
       <CardHeader>
         <CardTitle className="text-base font-semibold">Commission</CardTitle>
         <CardAction>
-          <ButtonLink
-            href={`/commissions?deal=${commission.dealId}`}
-            variant="ghost"
-            size="sm"
-            className="text-text-secondary"
-          >
+          <DealCardActionLink href={`/commissions?deal=${commission.dealId}`}>
             Open
-          </ButtonLink>
+          </DealCardActionLink>
         </CardAction>
       </CardHeader>
       <CardContent>

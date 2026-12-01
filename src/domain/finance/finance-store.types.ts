@@ -8,5 +8,6 @@ export const EMPTY_FINANCE_WORKSPACE: FinanceWorkspaceState = {
   variations: [],
   commissionPositions: [],
   events: [],
+  invoiceTemplates: [],
   nextAgencyInvoiceSeq: 1,
 }
