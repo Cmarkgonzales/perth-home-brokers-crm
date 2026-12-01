@@ -14,8 +14,10 @@ export function MoneyStrip ({ metrics, compact = false }: MoneyStripProps) {
       className={cn(
         'grid gap-2',
         compact
-          ? 'grid-cols-2 sm:grid-cols-4'
-          : 'gap-4 sm:grid-cols-2 xl:grid-cols-4'
+          ? metrics.length > 4
+            ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5'
+            : 'grid-cols-2 sm:grid-cols-4'
+          : 'gap-4 sm:grid-cols-2 xl:grid-cols-5'
       )}
     >
       {metrics.map((metric) => {

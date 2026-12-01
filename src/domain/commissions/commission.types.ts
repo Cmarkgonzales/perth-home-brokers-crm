@@ -18,6 +18,11 @@ export interface Commission {
   officeAmount: number
   status: CommissionStatus
   period: string
+  /** Lifecycle amounts; finance store is source of truth when present */
+  earnedAmount?: number
+  receivedAmount?: number
+  payableAmount?: number
+  paidToBrokerAmount?: number
 }
 
 export interface CommissionSummary {

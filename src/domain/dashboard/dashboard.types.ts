@@ -30,6 +30,7 @@ export interface DashboardBriefing {
 
 export type DashboardMoneyMetricId =
   | 'settlements-due'
+  | 'agency-receivables'
   | 'expected-commission'
   | 'active-pipeline'
   | 'blocked'

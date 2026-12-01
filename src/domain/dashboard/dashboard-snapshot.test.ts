@@ -121,11 +121,13 @@ describe('buildDashboardSnapshot', () => {
       monthlySettlements: [{ month: 'Sep', count: 2 }],
       briefing: baseBriefing,
       stageLabels: DEAL_STAGE_LABELS,
+      agencyReceivables: 12_000,
     })
 
     assert.equal(snapshot.money[0]?.primaryValue, '1')
-    assert.equal(snapshot.money[1]?.primaryValue, '$20k')
-    assert.equal(snapshot.money[3]?.primaryValue, '2')
+    assert.equal(snapshot.money[1]?.primaryValue, '$12k')
+    assert.equal(snapshot.money[2]?.primaryValue, '$20k')
+    assert.equal(snapshot.money[4]?.primaryValue, '2')
     assert.equal(snapshot.enquiries.length, 1)
     assert.equal(snapshot.stalledDeals[0]?.severity, 'Urgent')
     assert.equal(snapshot.book.pastFinancePercent, 50)

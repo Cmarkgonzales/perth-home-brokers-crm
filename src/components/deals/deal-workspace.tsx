@@ -12,7 +12,7 @@ import { DealDocumentsSummary } from '@/components/deals/deal-documents-summary'
 import { DealPackageSummary } from '@/components/deals/deal-package-summary'
 import { DealAiSummary } from '@/components/deals/deal-ai-summary'
 import { DealTasksPanel } from '@/components/deals/deal-tasks-panel'
-import { DealCommissionCard } from '@/components/deals/deal-commission-card'
+import { DealFinanceSummaryCard } from '@/components/finance/deal-finance-summary-card'
 import { DealTimeline } from '@/components/deals/deal-timeline'
 
 interface DealWorkspaceProps {
@@ -68,9 +68,7 @@ export function DealWorkspace ({
           <DealDocumentsSummary dealId={deal.id} documents={documents} />
           <DealTasksPanel tasks={tasks} />
           <DealPackageSummary dealId={deal.id} />
-          {commission ? (
-            <DealCommissionCard commission={commission} />
-          ) : null}
+          <DealFinanceSummaryCard deal={deal} commission={commission} />
         </aside>
       </div>
     </div>

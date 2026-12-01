@@ -11,6 +11,8 @@ import {
   demoLandLots,
   demoPackageConfigs,
 } from '@/data/demo/packages'
+import { demoFinanceWorkspace } from '@/data/demo/finance'
+import { totalAgencyReceivables } from '@/domain/finance/finance-summary'
 import { buildDashboardSnapshot } from '@/domain/dashboard/dashboard-snapshot'
 import type { DashboardOperationsSnapshot } from '@/domain/dashboard/dashboard.types'
 import { getMonthlySettlements } from '@/domain/reporting/pipeline-metrics'
@@ -23,6 +25,11 @@ export function getDashboardSnapshot (): DashboardOperationsSnapshot {
   ).length
   const overdueApprovals = getOverdueApprovalCount()
   const missingDocuments = getMissingRequiredDocumentCount()
+
+  const agencyReceivables = totalAgencyReceivables(
+    demoFinanceWorkspace.invoices,
+    demoFinanceWorkspace.payments
+  )
 
   return buildDashboardSnapshot({
     greetingName: CURRENT_USER.name.split(' ')[0] ?? CURRENT_USER.name,
@@ -41,5 +48,6 @@ export function getDashboardSnapshot (): DashboardOperationsSnapshot {
       prompt: 'Which deals need attention today?',
     },
     stageLabels: DEAL_STAGE_LABELS,
+    agencyReceivables,
   })
 }

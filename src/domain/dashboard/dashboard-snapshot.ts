@@ -49,6 +49,7 @@ export interface BuildDashboardSnapshotInput {
   monthlySettlements: { month: string; count: number }[]
   briefing: DashboardBriefing
   stageLabels: Record<DealStage, string>
+  agencyReceivables: number
 }
 
 export function isUrgentDueLabel (dueLabel: string): boolean {
@@ -166,12 +167,19 @@ export function buildDashboardSnapshot (
     monthlySettlements,
     briefing,
     stageLabels,
+    agencyReceivables,
   } = input
 
   const activeDeals = deals.filter((deal) => deal.stage !== 'settlement')
   const settlementDeals = deals.filter((deal) => deal.stage === 'settlement')
   const atRiskDeals = deals.filter((deal) => deal.atRisk)
-  const pipelineValue = activeDeals.reduce((sum, deal) => sum + deal.value, 0)
+  const configByDeal = new Map(
+    packageConfigs.map((config) => [config.dealId, config])
+  )
+  const packagePipelineValue = activeDeals.reduce((sum, deal) => {
+    const config = configByDeal.get(deal.id)
+    return sum + (config?.total ?? deal.value)
+  }, 0)
 
   const money: DashboardMoneyMetric[] = [
     {
@@ -184,17 +192,25 @@ export function buildDashboardSnapshot (
       href: '/deals?stage=settlement',
     },
     {
+      id: 'agency-receivables',
+      label: 'Agency receivables',
+      primaryValue: formatCompactCurrency(agencyReceivables),
+      hint: 'Unpaid PHB invoices',
+      href: '/finance',
+      warning: agencyReceivables > 0,
+    },
+    {
       id: 'expected-commission',
       label: 'Expected commission',
       primaryValue: formatCompactCurrency(commissionSummary.expected),
       hint: commissionSummary.period,
-      href: '/commissions',
+      href: '/finance',
     },
     {
       id: 'active-pipeline',
-      label: 'Active pipeline',
-      primaryValue: formatCompactCurrency(pipelineValue),
-      hint: `${activeDeals.length} deals`,
+      label: 'Package pipeline',
+      primaryValue: formatCompactCurrency(packagePipelineValue),
+      hint: `${activeDeals.length} deals · package values`,
       href: '/deals',
     },
     {

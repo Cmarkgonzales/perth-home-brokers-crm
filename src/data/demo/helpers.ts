@@ -20,12 +20,15 @@ import { demoCommunications } from '@/data/demo/communications'
 import { demoDeals } from '@/data/demo/deals'
 import { demoDocuments } from '@/data/demo/documents'
 import { demoLeads } from '@/data/demo/leads'
+import { demoFinanceWorkspace } from '@/data/demo/finance'
 import { demoPackageConfigs } from '@/data/demo/packages'
+import { buildDealFinancialSummary } from '@/domain/finance/finance-summary'
 import { demoTasks } from '@/data/demo/tasks'
 import { DEMO_TODAY } from '@/lib/constants'
 import {
   daysBetween,
   formatIdleLabel,
+  formatCurrency,
   formatWaitingLabel,
 } from '@/lib/formatting'
 
@@ -379,6 +382,34 @@ export function getAttentionItems (): AttentionItem[] {
       actionLabel: 'Review',
     })
     coveredDealIds.add(approval.dealId)
+  }
+
+  const williamsDeal = demoDeals.find((deal) => deal.id === 'PHB-2026-00142')
+  if (williamsDeal && !coveredDealIds.has(williamsDeal.id)) {
+    const packageConfig = demoPackageConfigs.find(
+      (config) => config.dealId === williamsDeal.id
+    )
+    const financeSummary = buildDealFinancialSummary({
+      dealId: williamsDeal.id,
+      packageValue: packageConfig?.total ?? williamsDeal.value,
+      obligations: demoFinanceWorkspace.obligations,
+      invoices: demoFinanceWorkspace.invoices,
+      payments: demoFinanceWorkspace.payments,
+      milestones: demoFinanceWorkspace.milestones,
+      referenceDate: DEMO_TODAY,
+    })
+    if (financeSummary.agencyOutstanding > 0 && claimClient(williamsDeal.clientId)) {
+      items.push({
+        id: 'att-finance-williams',
+        clientName: getClientNameForDeal(williamsDeal),
+        description: `Agency service invoice outstanding — ${formatCurrency(financeSummary.agencyOutstanding)} due`,
+        href: `/deals/${williamsDeal.id}/finance`,
+        severity: 'medium',
+        meta: 'Finance',
+        actionLabel: 'Open',
+      })
+      coveredDealIds.add(williamsDeal.id)
+    }
   }
 
   for (const deal of demoDeals) {

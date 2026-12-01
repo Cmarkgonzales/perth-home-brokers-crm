@@ -4,6 +4,7 @@ import {
   BarChart3,
   CheckCircle2,
   Coins,
+  DollarSign,
   FileText,
   Handshake,
   LayoutDashboard,
@@ -55,6 +56,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/documents', label: 'Documents', icon: FileText },
       { href: '/approvals', label: 'Approvals', icon: CheckCircle2 },
+      { href: '/finance', label: 'Finance', icon: DollarSign },
       { href: '/commissions', label: 'Commissions', icon: Coins },
       { href: '/reports', label: 'Reports', icon: BarChart3 },
     ],

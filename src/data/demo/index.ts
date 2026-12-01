@@ -63,6 +63,10 @@ export {
   searchCrmRecords,
 } from '@/data/demo/helpers'
 export { getDashboardSnapshot } from '@/data/demo/dashboard'
+export {
+  demoFinanceWorkspace,
+  getSeedFinanceWorkspace,
+} from '@/data/demo/finance'
 export type {
   AttentionItem,
   PipelineStageCount,
